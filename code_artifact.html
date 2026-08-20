@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Симулятор защиты проекта</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        rebotica: {
+                            yellow: '#FFD400',
+                            yellowHover: '#E6BE00',
+                            dark: '#1A1A24',
+                            light: '#F8F9FB'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden-view {
+            display: none !important;
+        }
+        .option-btn {
+            transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        /* Custom radio button styles */
+        .option-content {
+            display: flex;
+            align-items: center;
+        }
+        .radio-circle {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #cbd5e1;
+            margin-right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+        .radio-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <main class="w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden relative border border-slate-100">
+        
+        <!-- Логотип Rebotica -->
+        <img src="logo.svg" alt="Rebotica" class="absolute top-6 right-6 h-8 sm:h-10 z-20" onerror="this.style.display='none'">
+
+        <!-- Progress Bar -->
+        <div id="progress-container" class="w-full h-2 bg-slate-100 hidden-view">
+            <div id="progress-bar" class="h-full bg-rebotica-yellow transition-all duration-300 w-0"></div>
+        </div>
+
+        <div class="p-6 sm:p-10 min-h-[500px] flex flex-col relative">
+
+            <!-- ================= VIEW: INTRO ================= -->
+            <section id="view-intro" class="flex-1 flex flex-col items-center justify-center text-center fade-in">
+                <div class="w-24 h-24 bg-rebotica-light rounded-2xl flex items-center justify-center mb-6 shadow-inner border border-slate-200">
+                    <svg class="w-12 h-12 text-rebotica-dark" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path>
+                    </svg>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold text-rebotica-dark mb-4 tracking-tight">Симулятор Защиты</h1>
+                <p class="text-lg text-slate-600 mb-8 max-w-xl mx-auto leading-relaxed">
+                    Проверим, как хорошо ты усвоил лайфхаки спикера! Тебя ждут 5 каверзных ситуаций. Выбери правильный выход из них, чтобы получить 100 баллов от строгого жюри.
+                </p>
+                <button onclick="app.startQuiz()" class="bg-rebotica-yellow text-rebotica-dark text-lg font-bold py-4 px-10 rounded-xl hover:bg-rebotica-yellowHover shadow-lg transition-all hover:-translate-y-1 uppercase tracking-wide">
+                    Начать испытание
+                </button>
+            </section>
+
+            <!-- ================= VIEW: QUIZ ================= -->
+            <section id="view-quiz" class="flex-1 flex flex-col hidden-view fade-in">
+                <div class="flex justify-between items-center mb-6">
+                    <span id="question-counter" class="text-sm font-bold text-rebotica-dark bg-rebotica-yellow py-1 px-3 rounded-full">1 / 5</span>
+                </div>
+
+                <h2 id="question-text" class="text-2xl font-bold text-rebotica-dark mb-6 leading-tight">
+                    <!-- Question will be injected here -->
+                </h2>
+
+                <div id="options-container" class="flex flex-col gap-4 flex-1">
+                    <!-- Options will be injected here -->
+                </div>
+
+                <!-- Feedback & Next Button -->
+                <div id="feedback-container" class="mt-8 hidden-view flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="flex items-center">
+                        <div id="feedback-icon" class="mr-3"></div>
+                        <p id="feedback-text" class="text-slate-700 font-medium"></p>
+                    </div>
+                    <button id="next-btn" onclick="app.nextQuestion()" class="w-full sm:w-auto bg-rebotica-dark text-white font-bold py-3 px-8 rounded-xl hover:bg-black transition-colors uppercase tracking-wide">
+                        Дальше
+                    </button>
+                </div>
+            </section>
+
+            <!-- ================= VIEW: OUTRO ================= -->
+            <section id="view-outro" class="flex-1 flex flex-col items-center justify-center text-center hidden-view fade-in">
+                <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mb-6 shadow-lg border-4 border-green-500">
+                    <span class="text-5xl">🏆</span>
+                </div>
+                <h2 class="text-4xl font-extrabold text-rebotica-dark mb-2 mt-4 sm:mt-0">Испытание пройдено!</h2>
+                <h3 id="score-text" class="text-2xl font-bold text-green-600 mb-6">Ты набрал 5 из 5 баллов!</h3>
+                <p class="text-lg text-slate-600 mb-8 max-w-xl mx-auto">
+                    Теперь ты вооружен до зубов. Ни один вопрос заказчика не застанет тебя врасплох. Ты умеешь держать удар, бороться с волнением и мыслить как настоящий профессионал!
+                </p>
+                
+                <div class="bg-rebotica-light border-2 border-slate-200 rounded-2xl p-6 shadow-sm w-full max-w-md mx-auto text-left mb-4">
+                    <h4 class="font-bold text-rebotica-dark text-lg mb-2">Твой арсенал спикера:</h4>
+                    <ul class="space-y-2 text-slate-700 font-medium text-sm">
+                        <li>🎯 <strong>Квадратное дыхание</strong> — выключает страх.</li>
+                        <li>🎯 <strong>Никаких извинений</strong> — зритель не знает, как "должно было быть".</li>
+                        <li>🎯 <strong>Техника "Эхо"</strong> — дает время на раздумья.</li>
+                        <li>🎯 <strong>Формула умника</strong> — "Отличный вопрос, я думаю..."</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Data for Quiz Questions
+        const quizData = [
+            {
+                question: "Ситуация 1: Ты только что подключился к уроку с заказчиком, и у тебя сильно забилось сердце от страха. Твои действия?",
+                options: [
+                    { text: "Сказать 'Извините, я так боюсь' и спрятаться под стол.", isCorrect: false },
+                    { text: "Быстро подышать по 'квадрату', пока все здороваются.", isCorrect: true },
+                    { text: "Начать тараторить презентацию без остановки, чтобы быстрее закончить.", isCorrect: false }
+                ],
+                explanation: "Правильно! Дыхание по 'квадрату' успокоит пульс за 30 секунд. Главное — не подавать вида!"
+            },
+            {
+                question: "Ситуация 2: Во время рассказа ты случайно запнулся, забыл слово и наступила тишина. Что делать?",
+                options: [
+                    { text: "Покраснеть и начать долго извиняться за запинку.", isCorrect: false },
+                    { text: "Молчать 5 минут, пытаясь вспомнить именно это слово.", isCorrect: false },
+                    { text: "Улыбнуться, сказать 'Перейдем к следующему пункту' и уверенно продолжить.", isCorrect: true }
+                ],
+                explanation: "Отлично! Заказчик даже не знает, какое слово ты хотел сказать. Не акцентируй внимание на ошибке."
+            },
+            {
+                question: "Ситуация 3: Менеджер спрашивает: 'Сколько времени у тебя заняла настройка этой кнопки?'. Ты от волнения забыл цифру.",
+                options: [
+                    { text: "Использовать 'Эхо': 'Сколько времени заняла настройка кнопки? Вы знаете, это был интересный процесс...'", isCorrect: true },
+                    { text: "Сказать 'Я забыл' и грустно пожать плечами.", isCorrect: false },
+                    { text: "Сказать первую попавшуюся цифру, например 'Один миллион часов!'.", isCorrect: false }
+                ],
+                explanation: "Верно! Техника 'Эхо' дает твоему мозгу дополнительные 5 секунд, чтобы вспомнить ответ, пока ты говоришь."
+            },
+            {
+                question: "Ситуация 4: Тебя спросили о том, чего вообще не было в уроке и чего ты точно не знаешь.",
+                options: [
+                    { text: "Сделать вид, что у тебя завис интернет.", isCorrect: false },
+                    { text: "Сказать 'Я это не проходил, давайте следующий вопрос'.", isCorrect: false },
+                    { text: "Сказать 'Какой классный вопрос! Я это не изучал, но могу предположить, что...'", isCorrect: true }
+                ],
+                explanation: "В точку! Фраза 'Я могу предположить' показывает, что ты умеешь логически мыслить, даже если не знаешь точного ответа."
+            },
+            {
+                question: "Ситуация 5: Во время выступления ты случайно нажал не туда и перелистнул сразу два слайда вперед.",
+                options: [
+                    { text: "Схватиться за голову и закричать 'Ой, я всё сломал!'.", isCorrect: false },
+                    { text: "Спокойно нажать стрелочку 'назад' и продолжить рассказ, как будто так и было задумано.", isCorrect: true },
+                    { text: "Начать рассказывать с того слайда, который открылся, пропустив кусок проекта.", isCorrect: false }
+                ],
+                explanation: "Супер! Технические накладки бывают у всех. Главное — сохранять каменное спокойствие профессионала!"
+            }
+        ];
+
+        const app = {
+            currentIndex: 0,
+            score: 0,
+            
+            showView: function(viewId) {
+                const views = ['view-intro', 'view-quiz', 'view-outro'];
+                views.forEach(id => {
+                    document.getElementById(id).classList.add('hidden-view');
+                    document.getElementById(id).classList.remove('fade-in');
+                });
+                const activeView = document.getElementById(viewId);
+                activeView.classList.remove('hidden-view');
+                void activeView.offsetWidth; // trigger reflow
+                activeView.classList.add('fade-in');
+            },
+
+            updateProgress: function() {
+                const container = document.getElementById('progress-container');
+                const bar = document.getElementById('progress-bar');
+                container.classList.remove('hidden-view');
+                const percentage = ((this.currentIndex) / quizData.length) * 100;
+                bar.style.width = `${percentage}%`;
+            },
+
+            startQuiz: function() {
+                this.currentIndex = 0;
+                this.score = 0;
+                this.loadQuestion();
+                this.showView('view-quiz');
+                this.updateProgress();
+            },
+
+            loadQuestion: function() {
+                const data = quizData[this.currentIndex];
+                
+                // Update header
+                document.getElementById('question-counter').textContent = `Вопрос ${this.currentIndex + 1} из ${quizData.length}`;
+                document.getElementById('question-text').textContent = data.question;
+                
+                // Hide feedback
+                document.getElementById('feedback-container').classList.add('hidden-view');
+                
+                // Render Options
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+
+                data.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-rebotica-yellow focus:outline-none';
+                    
+                    // Create custom radio button inside
+                    btn.innerHTML = `
+                        <div class="option-content">
+                            <div class="radio-circle">
+                                <div class="radio-dot"></div>
+                            </div>
+                            <span class="text-slate-700 font-medium text-lg leading-snug">${opt.text}</span>
+                        </div>
+                    `;
+
+                    btn.onclick = () => this.handleOptionClick(btn, opt.isCorrect, data.explanation);
+                    optionsContainer.appendChild(btn);
+                });
+            },
+
+            handleOptionClick: function(clickedBtn, isCorrect, explanation) {
+                // Disable all buttons
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    btn.disabled = true;
+                    btn.classList.add('cursor-not-allowed');
+                    btn.classList.remove('hover:border-rebotica-yellow');
+                });
+
+                // Style the clicked button
+                const circle = clickedBtn.querySelector('.radio-circle');
+                const dot = clickedBtn.querySelector('.radio-dot');
+                
+                if (isCorrect) {
+                    this.score++;
+                    clickedBtn.classList.replace('border-slate-200', 'border-green-500');
+                    clickedBtn.classList.add('bg-green-50');
+                    circle.classList.replace('border-slate-200', 'border-green-500');
+                    dot.classList.add('bg-green-500');
+                } else {
+                    clickedBtn.classList.replace('border-slate-200', 'border-red-400');
+                    clickedBtn.classList.add('bg-red-50');
+                    circle.classList.replace('border-slate-200', 'border-red-400');
+                    dot.classList.add('bg-red-500');
+                    
+                    // Highlight the correct one
+                    const correctIndex = quizData[this.currentIndex].options.findIndex(o => o.isCorrect);
+                    const correctBtn = buttons[correctIndex];
+                    correctBtn.classList.replace('border-slate-200', 'border-green-500');
+                    correctBtn.classList.add('border-dashed', 'bg-green-50/50');
+                }
+
+                // Show feedback
+                const feedbackContainer = document.getElementById('feedback-container');
+                const feedbackIcon = document.getElementById('feedback-icon');
+                const feedbackText = document.getElementById('feedback-text');
+
+                feedbackContainer.classList.remove('hidden-view');
+                
+                if (isCorrect) {
+                    feedbackContainer.classList.replace('bg-slate-50', 'bg-green-50');
+                    feedbackContainer.classList.replace('border-slate-200', 'border-green-200');
+                    feedbackIcon.innerHTML = '<span class="text-2xl">✅</span>';
+                } else {
+                    feedbackContainer.classList.replace('bg-slate-50', 'bg-red-50');
+                    feedbackContainer.classList.replace('border-slate-200', 'border-red-200');
+                    feedbackIcon.innerHTML = '<span class="text-2xl">❌</span>';
+                }
+
+                feedbackText.textContent = explanation;
+                
+                // Update progress for this step completed
+                const percentage = ((this.currentIndex + 1) / quizData.length) * 100;
+                const bar = document.getElementById('progress-bar');
+                bar.style.width = `${percentage}%`;
+            },
+
+            nextQuestion: function() {
+                this.currentIndex++;
+                
+                // Reset feedback styles for next question
+                const feedbackContainer = document.getElementById('feedback-container');
+                feedbackContainer.classList.remove('bg-green-50', 'bg-red-50', 'border-green-200', 'border-red-200');
+                feedbackContainer.classList.add('bg-slate-50', 'border-slate-200');
+
+                if (this.currentIndex < quizData.length) {
+                    this.loadQuestion();
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults: function() {
+                this.showView('view-outro');
+                document.getElementById('progress-container').classList.add('hidden-view');
+                
+                const scoreText = document.getElementById('score-text');
+                scoreText.textContent = `Твой результат: ${this.score} из ${quizData.length}!`;
+                
+                if(this.score === quizData.length) {
+                    scoreText.classList.add('text-green-600');
+                } else if (this.score >= 3) {
+                    scoreText.classList.add('text-rebotica-yellowHover');
+                    scoreText.classList.remove('text-green-600');
+                } else {
+                    scoreText.classList.add('text-red-500');
+                    scoreText.classList.remove('text-green-600');
+                    scoreText.textContent += " Повтори правила еще раз перед защитой.";
+                }
+            }
+        };
+    </script>
+</body>
+</html>
